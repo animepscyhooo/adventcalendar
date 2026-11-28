@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADVENT // DANECHKA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --lime: #8EFF01;
+    --violet: #8b53fe;
+    --violet-dark: #4a2c8a;
+    --violet-light: #b894ff;
+    --lilac: #d5b3ff;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    cursor: crosshair;
+  }
+
+  /* =========================================
+     СТРАНИЦА 1: ГЛАВНАЯ (ОБЛОЖКА)
+     ========================================= */
+  #page-main {
+    display: flex; flex-direction: column; padding: 40px 5vw; min-height: 100vh;
+    position: relative; z-index: 10; transition: opacity 0.5s ease;
+  }
+
+  .blob-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; overflow: hidden;
+  }
+
+  .blob {
+    position: absolute;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0.05) 100%);
+    backdrop-filter: blur(15px) contrast(150%); -webkit-backdrop-filter: blur(15px) contrast(150%);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.2), inset 10px 10px 20px rgba(255, 255, 255, 0.1), 0 0 60px rgba(0, 0, 0, 0.8);
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    animation: morph 15s ease-in-out infinite alternate, float 10s ease-in-out infinite alternate;
+  }
+  .blob::before { box-shadow: inset -10px -10px 30px rgba(139, 83, 254, 0.4); }
+  .blob::after { box-shadow: inset 10px 10px 30px rgba(142, 255, 1, 0.2); }
+
+  .blob-1 { width: 60vw; height: 60vw; top: -20%; right: -10%; animation-duration: 20s, 12s; }
+  .blob-2 { width: 40vw; height: 50vw; bottom: -15%; left: -10%; border-radius: 40% 60% 70% 30% / 50% 60% 40% 50%; animation-duration: 18s, 15s; animation-delay: -5s; }
+  .blob-3 { width: 25vw; height: 25vw; top: 40%; left: 40%; opacity: 0.5; animation-duration: 22s, 8s; animation-delay: -2s; }
+
+  @keyframes morph {
+    0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+    100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+  }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-30px) rotate(5deg); }
+  }
+
+  .blob-container.scrolled .blob-1 { transform: translateY(calc(var(--scroll-y) * 0.2)) rotate(5deg); }
+  .blob-container.scrolled .blob-2 { transform: translateY(calc(var(--scroll-y) * -0.1)) rotate(-5deg); }
+  .blob-container.scrolled .blob-3 { transform: translateY(calc(var(--scroll-y) * 0.4)) rotate(10deg); }
+
+  /* =========================================
+     ASCII ФОН (ГРУППИРОВКА ПО УГЛАМ)
+     ========================================= */
+  #ascii-background {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1; pointer-events: none; overflow: hidden;
+  }
+
+  .ascii-cluster {
+    position: absolute;
+    display: flex;
+    flex-wrap: wrap;
+    font-family: 'Roboto Mono', monospace;
+    line-height: 1.1;
+    letter-spacing: 2px;
+    width: 250px;
+  }
+
+  .cluster-tl { top: 20px; left: 20px; }
+  .cluster-tr { top: 20px; right: 20px; justify-content: flex-end; text-align: right; }
+  .cluster-bl { bottom: 20px; left: 20px; }
+  .cluster-br { bottom: 20px; right: 20px; justify-content: flex-end; text-align: right; }
+
+  .ascii-char { display: inline-block; }
+  .ascii-lime-1 { color: var(--lime); opacity: 0.15; }
+  .ascii-lime-2 { color: var(--lime); opacity: 0.3; }
+  .ascii-lime-3 { color: var(--lime); opacity: 0.5; }
+  .ascii-violet-1 { color: var(--violet); opacity: 0.2; }
+  .ascii-violet-2 { color: var(--violet); opacity: 0.4; }
+
+  .content {
+    position: relative; z-index: 10; display: flex; flex-direction: column;
+    height: 100%; flex-grow: 1; max-width: 1200px; margin: 0 auto; width: 100%;
+  }
+
+  .top-bar {
+    display: flex; justify-content: space-between; font-size: 0.9rem;
+    font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: auto;
+  }
+  .top-bar span { opacity: 0.7; }
+  .top-bar .handle { color: var(--lime); text-shadow: 0 0 10px rgba(142, 255, 1, 0.5); }
+
+  .main-hero { margin-top: 10vh; margin-bottom: 8vh; }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif; font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900; line-height: 0.95; text-transform: uppercase;
+    letter-spacing: -2px; margin-bottom: 30px; text-shadow: 0 0 40px rgba(255, 255, 255, 0.1);
+  }
+  h1 span { display: block; }
+  .heart { color: var(--violet); text-shadow: 0 0 20px var(--violet); }
+
+  .subtext {
+    font-size: clamp(1rem, 2vw, 1.4rem); font-weight: 400; line-height: 1.4;
+    max-width: 500px; margin-bottom: 40px; position: relative;
+  }
+  .subtext::after {
+    content: ''; position: absolute; bottom: -15px; left: 0; width: 120%; height: 4px;
+    background: var(--white); transform: rotate(-1deg); box-shadow: 0 0 10px rgba(255,255,255,0.5);
+  }
+
+  .date-block { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-family: 'Unbounded', sans-serif; margin-top: 40px; }
+  .date-block .date-line { font-size: clamp(3rem, 6vw, 6rem); font-weight: 900; line-height: 0.9; color: var(--white); letter-spacing: -1px; }
+  .date-block .date-line span { color: var(--lime); text-shadow: 0 0 20px rgba(142, 255, 1, 0.4); }
+  .date-block .year { font-size: clamp(2rem, 4vw, 4rem); font-weight: 700; -webkit-text-stroke: 2px var(--white); color: transparent; letter-spacing: 2px; margin-top: 10px; }
+
+  .action-area { margin-top: auto; display: flex; justify-content: flex-end; padding-top: 40px; padding-bottom: 20px; }
+
+  .btn-start {
+    background: transparent; color: var(--white); border: 4px solid var(--violet); border-radius: 100px;
+    padding: 24px 70px; font-family: 'Unbounded', sans-serif; font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; position: relative;
+    overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 0 20px rgba(139, 83, 254, 0.2), inset 0 0 10px rgba(139, 83, 254, 0.1);
+  }
+  .btn-start::before {
+    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: var(--violet); transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); z-index: -1;
+  }
+  .btn-start:hover {
+    color: var(--white); border-color: var(--lime);
+    box-shadow: 0 0 40px rgba(142, 255, 1, 0.6), inset 0 0 20px rgba(142, 255, 1, 0.2);
+    transform: scale(1.05);
+  }
+  .btn-start:hover::before { left: 0; background: linear-gradient(90deg, var(--violet), var(--lime)); }
+
+  #snow-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; pointer-events: none; overflow: hidden; }
+  .snowflake {
+    position: absolute; background: var(--white); border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255,255,255,0.8); opacity: 0;
+    top: -10vh;
+    animation: bgSnowfall linear forwards;
+  }
+  @keyframes bgSnowfall {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(var(--drift, 0px), 115vh, 0); }
+  }
+  #white-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--white); z-index: 1001; opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+  #white-screen.active { opacity: 1; pointer-events: all; }
+
+  /* =========================================
+     СТРАНИЦА 2: АДВЕНТ-КАЛЕНДАРЬ
+     ========================================= */
+  #page-calendar {
+    display: none; min-height: 100vh; padding: 40px 5vw;
+    flex-direction: column; align-items: center;
+    position: relative; z-index: 10; background: var(--bg); opacity: 0; transition: opacity 0.8s ease;
+  }
+  #page-calendar.active { display: flex; }
+  #page-calendar.visible { opacity: 1; }
+  #page-calendar::before {
+    content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at center, rgba(5,5,5,0.4) 0%, rgba(5,5,5,0.95) 100%);
+    z-index: 2; pointer-events: none;
+  }
+
+  .cal-header { text-align: center; margin-bottom: 40px; width: 100%; max-width: 900px; position: relative; z-index: 10; }
+
+  .btn-back {
+    position: absolute; top: 0; left: 0; background: transparent; border: 2px solid var(--violet);
+    color: var(--white); padding: 10px 20px; border-radius: 50px; font-family: 'Unbounded', sans-serif;
+    font-size: 0.8rem; cursor: pointer; transition: all 0.2s; z-index: 20;
+  }
+  .btn-back:hover { background: var(--violet); box-shadow: 0 0 20px rgba(139, 83, 254, 0.5); }
+
+  /* Год 2026 */
+  .year-glass-container { display: flex; justify-content: center; gap: clamp(2px, 1vw, 10px); margin-bottom: 20px; perspective: 1000px; }
+  .year-digit {
+    font-family: 'Unbounded', sans-serif; font-size: clamp(4rem, 12vw, 10rem); font-weight: 900; line-height: 1;
+    display: inline-block; position: relative; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); cursor: default;
+    color: rgba(255, 255, 255, 0.7); -webkit-text-stroke: 1px rgba(255, 255, 255, 0.5);
+    text-shadow: 0 0 10px rgba(139, 83, 254, 0.8), 0 0 20px rgba(139, 83, 254, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.5);
+    animation: floatDigit 4s ease-in-out infinite alternate;
+  }
+  .year-digit:nth-child(1) { animation-delay: 0s; }
+  .year-digit:nth-child(2) { animation-delay: 0.5s; }
+  .year-digit:nth-child(3) { animation-delay: 1s; }
+  .year-digit:nth-child(4) { animation-delay: 1.5s; }
+  @keyframes floatDigit { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+  .year-digit.hovered { transform: scale(1.15) translateY(-10px); color: var(--white); -webkit-text-stroke: 2px var(--lime); text-shadow: 0 0 20px rgba(142, 255, 1, 0.9), 0 0 40px rgba(142, 255, 1, 0.6), 0 0 60px rgba(139, 83, 254, 0.8); z-index: 10; }
+  .year-digit.adjacent { transform: scale(1.05) translateY(-5px); color: rgba(255, 255, 255, 0.9); -webkit-text-stroke: 1px var(--violet-light); text-shadow: 0 0 15px rgba(139, 83, 254, 0.9), 0 0 30px rgba(139, 83, 254, 0.6); }
+
+  .cal-subtitle { font-size: 1rem; line-height: 1.5; color: var(--white); opacity: 0.8; max-width: 500px; margin: 20px auto 0; }
+
+  .status {
+    margin-top: 18px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.8px;
+    color: var(--lime);
+    opacity: 0.8;
+    position: relative;
+    z-index: 10;
+    text-align: center;
+  }
+
+  .calendar-container {
+    width: 100%; max-width: 900px; border: 2px solid rgba(139, 83, 254, 0.3);
+    border-radius: 30px; padding: 20px; background: rgba(10, 10, 10, 0.6);
+    backdrop-filter: blur(10px); box-shadow: 0 0 40px rgba(139, 83, 254, 0.1), inset 0 0 20px rgba(0,0,0,0.8);
+    position: relative; z-index: 10;
+  }
+
+  /* СЕТКА */
+  .grid { 
+    display: grid; 
+    grid-template-columns: repeat(7, 1fr); 
+    grid-auto-rows: 100px;
+    gap: 8px;
+    width: 100%;
+    grid-auto-flow: dense;
+    contain: layout paint;
+  }
+
+  .card {
+    border-radius: 12px; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.16s ease, filter 0.16s ease, opacity 0.2s ease;
+    overflow: hidden; font-family: 'Unbounded', sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.24);
+    contain: layout paint;
+  }
+
+  .card:hover { transform: scale(1.02); z-index: 10; filter: brightness(1.06); }
+  .card.last-day { grid-column: span 2; }
+
+  /* Заблокированные будущие дни */
+  .card.locked {
+    opacity: 0.45;
+    filter: grayscale(0.45);
+  }
+  .card.locked:hover {
+    opacity: 0.65;
+    transform: scale(1.01);
+  }
+  .card.locked::before {
+    content: '🔒';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 0.85rem;
+    z-index: 3;
+    opacity: 0.9;
+  }
+
+  /* Цвета */
+  .bg-violet { background-color: var(--violet); }
+  .bg-lilac { background-color: var(--lilac); }
+  .bg-dark-violet { background-color: var(--violet-dark); }
+  .bg-white { background-color: var(--white); }
+  .bg-lime { background-color: var(--lime); }
+
+  /* Цифры */
+  .card .day { font-size: 2.2rem; font-weight: 900; color: var(--white); text-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 2; }
+  
+  /* Адаптация цвета текста */
+  .card.bg-white .day { color: var(--violet); text-shadow: none; }
+  .card.bg-lilac .day { color: var(--violet); text-shadow: none; }
+  .card.bg-lime .day { color: #050505; text-shadow: none; }
+
+  /* Открытые дни */
+  .card.opened { box-shadow: inset 0 0 20px rgba(0,0,0,0.1); }
+  .card.opened::after { content: '✔'; position: absolute; top: 8px; right: 8px; font-size: 1rem; font-weight: bold; z-index: 3; }
+  .card.bg-violet.opened::after, .card.bg-dark-violet.opened::after { color: var(--lime); }
+  .card.bg-lilac.opened::after, .card.bg-white.opened::after { color: var(--violet); }
+  .card.bg-lime.opened::after { color: #050505; }
+
+  /* SVG ИКОНКИ */
+  .icon { position: absolute; pointer-events: none; z-index: 1; }
+  .icon svg { display: block; width: 100%; height: 100%; }
+  .icon svg * { stroke: #ffffff !important; fill: none !important; stroke-width: 1.5 !important; }
+
+  /* Размеры */
+  .card.tall { grid-row: span 2; }
+  .card.wide { grid-column: span 2; }
+
+  /* =========================================
+     МОДАЛКА
+     ========================================= */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal-overlay.show { display: flex; animation: fadeInOverlay 0.3s; }
+  body.modal-open { overflow: hidden; }
+  @keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
+
+  .simple-modal {
+    background: #ffffff;
+    color: #050505;
+    border: 2px solid rgba(139, 83, 254, 0.45);
+    border-radius: 28px;
+    padding: 28px 26px;
+    max-width: 600px;
+    width: min(92vw, 600px);
+    max-height: min(88vh, 840px);
+    overflow-y: auto;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65), 0 0 35px rgba(139,83,254,0.22);
+    position: relative;
+    animation: popUp 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal-content p {
+    margin: 0;
+    color: #050505;
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(1rem, 2.8vw, 1.2rem);
+    line-height: 1.65;
+    font-weight: 500;
+    text-align: center;
+  }
+  .modal-content strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 1.14em;
+    font-weight: 800;
+  }
+  .lime-text { color: #5eb300; font-weight: 700; }
+  .violet-inline { color: var(--violet); font-weight: 800; }
+
+  .locked-badge {
+    display: inline-block;
+    background: #f4efff;
+    color: var(--violet-dark);
+    border: 1.5px solid rgba(139, 83, 254, 0.35);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  /* 8 декабря: формула */
+  .math-formula {
+    font-family: 'Roboto Mono', monospace;
+    font-size: clamp(1.2rem, 4vw, 1.85rem);
+    font-weight: 700;
+    color: #050505;
+    background: #f4efff;
+    border: 2px solid rgba(139, 83, 254, 0.35);
+    border-radius: 16px;
+    padding: 16px 22px;
+    letter-spacing: 0.5px;
+  }
+
+  /* 10 декабря: опрос с синхронизированными галочками */
+  .kiss-poll {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+  }
+  .kiss-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 2px solid rgba(74, 44, 138, 0.22);
+    background: #faf8ff;
+    color: #050505;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .kiss-option:hover {
+    transform: translateY(-2px);
+    border-color: var(--violet);
+  }
+  .kiss-check {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 2px solid #4a2c8a;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: transparent;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    flex-shrink: 0;
+  }
+  .kiss-poll.synced .kiss-option {
+    background: #0d0d0d;
+    color: var(--lime);
+    border-color: var(--lime);
+    box-shadow: 0 0 22px rgba(142, 255, 1, 0.45);
+  }
+  .kiss-poll.synced .kiss-check {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: #050505;
+    transform: scale(1.08);
+    box-shadow: 0 0 14px rgba(142, 255, 1, 0.8);
+  }
+
+  /* 11 декабря: таблица SE / K / Si в фиолетово-сиренево-лаймовой гамме */
+  .chem-card {
+    width: 100%;
+    max-width: 410px;
+    background: linear-gradient(155deg, #efe4ff 0%, #dcc5ff 100%);
+    border: 2px solid var(--violet);
+    border-radius: 20px;
+    padding: 20px 18px;
+    color: #050505;
+    box-shadow: 0 10px 26px rgba(74, 44, 138, 0.18);
+  }
+  .chem-intro {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #050505;
+    margin-bottom: 12px;
+  }
+  .chem-question {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--violet-dark);
+    margin-bottom: 6px;
+  }
+  .chem-you {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #050505;
+    text-align: right;
+    padding-right: 14px;
+    margin-bottom: 10px;
+  }
+  .chem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .chem-cell {
+    border: 2px solid #050505;
+    border-radius: 12px;
+    padding: 10px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 98px;
+  }
+  .chem-cell-se { background: var(--violet); color: #ffffff; }
+  .chem-cell-k { background: var(--lime); color: #050505; }
+  .chem-cell-si { background: var(--lilac); color: #050505; }
+  .chem-symbol {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .chem-name {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* 12 декабря: ВОТ БЫ ТЫ МНЕ... Ctrl + V ... */
+  .ctrl-note {
+    width: 100%;
+    max-width: 390px;
+    background: #ffffff;
+    border: 2px solid rgba(74, 44, 138, 0.28);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  }
+  .ctrl-top {
+    padding: 20px 18px 16px;
+    background: #fdfcff;
+  }
+  .ctrl-phrase {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(0.95rem, 2.7vw, 1.22rem);
+    font-weight: 800;
+    line-height: 1.45;
+    color: #050505;
+    margin-bottom: 14px;
+  }
+  .ctrl-keys {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #050505;
+  }
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    padding: 6px 12px;
+    border: 2.5px solid #050505;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 3px 0 #050505;
+  }
+  .ctrl-pocket {
+    height: 54px;
+    background: linear-gradient(180deg, #ede4ff 0%, #dfd0ff 100%);
+    border-top: 2px solid rgba(139, 83, 254, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--violet-dark);
+    font-weight: 700;
+  }
+
+  /* 14 и 16 декабря: гиперссылки */
+  .geo-link {
+    color: var(--violet);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.2s ease;
+  }
+  .geo-link:hover {
+    color: var(--violet-dark);
+  }
+
+  /* 17 декабря: цитата */
+  .quote-block {
+    width: 100%;
+    background: #f7f3ff;
+    border-left: 4px solid var(--violet);
+    border-radius: 16px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .quote-mark {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2rem;
+    line-height: 0.7;
+    color: var(--violet);
+    margin-bottom: 10px;
+  }
+  .quote-lyrics {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: #050505;
+    font-weight: 500;
+  }
+  .quote-author {
+    margin-top: 14px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--violet-dark);
+    text-transform: uppercase;
+  }
+
+  /* 21 декабря: бьющееся фиолетовое сердечко */
+  .beating-heart {
+    font-size: 3.4rem;
+    line-height: 1;
+    color: var(--violet);
+    text-shadow: 0 0 22px rgba(139, 83, 254, 0.55);
+    animation: heartbeat 1.05s ease-in-out infinite;
+    user-select: none;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    18% { transform: scale(1.26); }
+    35% { transform: scale(0.96); }
+    52% { transform: scale(1.18); }
+    72% { transform: scale(1); }
+  }
+
+  /* 25 декабря: ТЫ КРАСИВЫЙ поверх крупной вертикальной надписи в фиолетово-лаймовой гамме */
+  .poster-25 {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    min-height: 330px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(165deg, #2d145e 0%, #6d35e8 55%, #4a2c8a 100%);
+    border: 2px solid var(--violet);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-shadow: 0 14px 32px rgba(74, 44, 138, 0.35);
+  }
+  .poster-25-bg {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    width: 100%;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.1rem, 7.5vw, 3.3rem);
+    line-height: 0.92;
+    color: var(--lime);
+    opacity: 0.45;
+    user-select: none;
+  }
+  .poster-25-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .poster-25-ribbon {
+    position: relative;
+    z-index: 3;
+    background: rgba(142, 255, 1, 0.92);
+    color: #050505;
+    border: 2px solid #050505;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(0.92rem, 2.8vw, 1.22rem);
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    transform: rotate(-2deg);
+  }
+
+  /* 26 декабря: текст скрыт шумом, открывается по клику */
+  .noise-secret-wrap {
+    position: relative;
+    display: inline-block;
+    min-width: 250px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    background: #141414;
+    border: 2px solid var(--violet);
+    vertical-align: middle;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+  .noise-secret-wrap.revealed {
+    background: rgba(142, 255, 1, 0.22);
+    border-color: #5eb300;
+    cursor: default;
+  }
+  .noise-secret-text {
+    position: relative;
+    z-index: 1;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #ffffff;
+    opacity: 0;
+    transition: opacity 0.35s ease, color 0.35s ease;
+  }
+  .noise-secret-wrap.revealed .noise-secret-text {
+    opacity: 1;
+    color: #050505;
+  }
+  .noise-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    transition: opacity 0.35s ease;
+  }
+  .noise-secret-wrap.revealed .noise-canvas {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .noise-caption {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--violet-dark);
+    font-weight: 700;
+  }
+
+  /* 2 декабря: 3D-планета */
+  .globe-wrap {
+    width: min(74vw, 320px);
+    aspect-ratio: 1;
+    margin: 4px auto 0;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    position: relative;
+  }
+  .globe-wrap:active { cursor: grabbing; }
+  .planet-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 50%;
+  }
+  .globe-hint {
+    font-size: 0.78rem;
+    color: #555;
+    margin-top: -6px;
+    font-family: 'Roboto Mono', monospace;
+  }
+
+  /* 3 декабря: Сердце */
+  .heart-art {
+    width: min(78vw, 360px);
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 10px 25px rgba(0,0,0,.45));
+  }
+  .heart-art text {
+    fill: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  /* 4 декабря: Интерактивная надпись Я ЛЮБЛЮ ТЕБЯ! */
+  .love-interactive-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    padding: 26px 8px;
+    user-select: none;
+  }
+  .love-word {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .love-char {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2rem, 6.2vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1;
+    color: #050505;
+    display: inline-block;
+    cursor: default;
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.35s ease, text-shadow 0.35s ease, -webkit-text-stroke 0.35s ease;
+  }
+  .love-char.hovered {
+    transform: scale(1.24) translateY(-10px);
+    color: #050505;
+    -webkit-text-stroke: 1.5px var(--lime);
+    text-shadow: 0 6px 18px rgba(142, 255, 1, 0.85), 0 0 28px rgba(139, 83, 254, 0.65);
+    z-index: 5;
+  }
+  .love-char.adjacent {
+    transform: scale(1.1) translateY(-5px);
+    color: var(--violet);
+    text-shadow: 0 4px 14px rgba(139, 83, 254, 0.55);
+  }
+
+  /* 5 декабря: Подарочная коробка */
+  .gift-stage {
+    position: relative;
+    width: 100%;
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 85px;
+    gap: 14px;
+  }
+  .gift-reveal {
+    position: absolute;
+    top: 84px;
+    left: 50%;
+    transform: translate(-50%, 24px) scale(0.45);
+    opacity: 0;
+    pointer-events: none;
+    background: #ffffff;
+    border: 2px solid var(--violet);
+    border-radius: 18px;
+    padding: 14px 18px;
+    box-shadow: 0 14px 30px rgba(139, 83, 254, 0.28);
+    z-index: 15;
+    width: min(92%, 340px);
+    transition: transform 0.72s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.45s ease;
+  }
+  .gift-stage.opened .gift-reveal {
+    transform: translate(-50%, -84px) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .gift-link {
+    display: inline-block;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--violet);
+    text-decoration: underline;
+    word-break: break-all;
+    transition: color 0.2s;
+  }
+  .gift-link:hover {
+    color: #4a2c8a;
+  }
+  .gift-pass {
+    margin-top: 6px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #050505;
+    background: rgba(142, 255, 1, 0.28);
+    padding: 4px 10px;
+    border-radius: 8px;
+    display: inline-block;
+  }
+  .gift-box-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    width: 156px;
+    height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transition: transform 0.25s ease;
+    padding: 0;
+  }
+  .gift-box-btn:hover {
+    transform: scale(1.04);
+  }
+  .gift-stage.opened .gift-box-btn:hover {
+    transform: none;
+  }
+  .gift-lid {
+    position: relative;
+    width: 156px;
+    height: 34px;
+    background: var(--violet);
+    border-radius: 10px;
+    z-index: 6;
+    box-shadow: 0 6px 14px rgba(74, 44, 138, 0.35);
+    transform-origin: left bottom;
+    transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .gift-lid::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 100%;
+    background: var(--lime);
+  }
+  .gift-bow {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 20px;
+    pointer-events: none;
+  }
+  .gift-bow::before,
+  .gift-bow::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    width: 24px;
+    height: 16px;
+    border: 4px solid var(--lime);
+    border-radius: 50% 50% 0 50%;
+    background: rgba(142, 255, 1, 0.22);
+  }
+  .gift-bow::before {
+    left: 2px;
+    transform: rotate(-16deg);
+  }
+  .gift-bow::after {
+    right: 2px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(16deg);
+  }
+  .gift-base {
+    position: relative;
+    width: 140px;
+    height: 106px;
+    background: linear-gradient(180deg, #7c42f5 0%, var(--violet-dark) 100%);
+    border-radius: 0 0 14px 14px;
+    z-index: 4;
+    box-shadow: 0 12px 24px rgba(74, 44, 138, 0.28);
+    overflow: hidden;
+  }
+  .gift-base::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 100%;
+    background: var(--lime);
+  }
+  .gift-base::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 20px;
+    background: var(--lime);
+  }
+  .gift-stage.opened .gift-lid {
+    transform: translate(-18px, -36px) rotate(-32deg);
+  }
+  .gift-hint {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #4a2c8a;
+    transition: opacity 0.3s ease;
+  }
+  .gift-stage.opened .gift-hint {
+    opacity: 0.55;
+  }
+
+  /* 6 декабря: Ссылка в тексте */
+  .inline-theatre-link {
+    color: var(--violet);
+    font-weight: 700;
+    text-decoration: underline;
+    word-break: break-all;
+  }
+  .inline-theatre-link:hover {
+    color: #4a2c8a;
+  }
+
+  /* 7 декабря: Загадка и цитата */
+  .riddle-heading {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.08rem, 3vw, 1.38rem);
+    font-weight: 800;
+    line-height: 1.4;
+    color: #050505;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .riddle-excerpt {
+    width: 100%;
+    background: #f6f3ff;
+    border-left: 4px solid var(--violet);
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-align: left;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.94rem;
+    line-height: 1.58;
+    color: #141414;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .riddle-excerpt span {
+    display: block;
+  }
+
+  @keyframes popUp {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .simple-modal h2 {
+    font-family: 'Unbounded', sans-serif;
+    color: var(--violet);
+    font-size: 1.35rem;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .simple-modal p {
+    font-family: 'Inter', sans-serif;
+    color: #050505;
+    font-size: clamp(1rem, 2.8vw, 1.15rem);
+    line-height: 1.6;
+    font-weight: 500;
+  }
+
+  .btn-close-simple {
+    margin-top: 26px;
+    padding: 12px 40px;
+    border: none;
+    border-radius: 50px;
+    background: var(--lime);
+    color: #000;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-close-simple:hover { background: var(--violet); color: var(--white); transform: scale(1.05); }
+
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: repeat(4, 1fr); gap: 5px; grid-auto-rows: 80px; }
+    .card .day { font-size: 1.5rem; }
+    .card.opened::after { top: 2px; right: 2px; font-size: 0.7rem; }
+    .card.locked::before { top: 2px; left: 2px; font-size: 0.7rem; }
+    .calendar-container { padding: 10px; border-radius: 20px; }
+    .year-digit { font-size: clamp(3rem, 15vw, 6rem); }
+    .card.tall, .card.wide, .card.last-day { grid-row: span 1; grid-column: span 1; }
+    .ascii-cluster { width: 150px; font-size: 8px; }
+    .simple-modal { padding: 22px 16px; border-radius: 22px; }
+    .globe-wrap { width: min(68vw, 270px); }
+    .love-char { font-size: clamp(1.65rem, 7.2vw, 2.5rem); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= ГЛАВНАЯ СТРАНИЦА ================= -->
+  <div id="page-main">
+    <div class="blob-container" id="blob-main">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="content">
+      <header class="top-bar">
+        <span>vibe-code.exe</span>
+        <span class="handle">@for_danechka</span>
+      </header>
+
+      <main class="main-hero">
+        <h1>
+          <span>онлайн</span>
+          <span>адвент-</span>
+          <span>календарь</span>
+          <span>для <span class="heart">данечки</span> ❤️</span>
+        </h1>
+
+        <p class="subtext">с гордостью чистый вайбкод куси</p>
+
+        <div class="date-block">
+          <div class="date-line">1-31 <span>DEC</span></div>
+          <div class="year">2026</div>
+        </div>
+      </main>
+
+      <div class="action-area">
+        <button class="btn-start" onclick="startSnowTransition()">Открыть календарь</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= АДВЕНТ-КАЛЕНДАРЬ ================= -->
+  <div id="page-calendar">
+    
+    <div class="blob-container" id="blob-calendar">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+    
+    <!-- ASCII ФОН ПО УГЛАМ -->
+    <div id="ascii-background">
+      <div class="ascii-cluster cluster-tl" id="cluster-tl"></div>
+      <div class="ascii-cluster cluster-tr" id="cluster-tr"></div>
+      <div class="ascii-cluster cluster-bl" id="cluster-bl"></div>
+      <div class="ascii-cluster cluster-br" id="cluster-br"></div>
+    </div>
+
+    <header class="cal-header">
+      <button class="btn-back" onclick="goBackToMain()">← На главную</button>
+      
+      <div class="year-glass-container">
+        <div class="year-digit">2</div>
+        <div class="year-digit">0</div>
+        <div class="year-digit">2</div>
+        <div class="year-digit">6</div>
+      </div>
+
+      <p class="cal-subtitle">Праздник начинается с сюрпризов!<br>Каждый день открывается в 00:00 по Иркутску. Прошлые дни всегда можно открыть заново!</p>
+    </header>
+
+    <div class="calendar-container">
+      <div class="grid" id="grid"></div>
+    </div>
+    
+    <p class="status" id="status">ВРЕМЯ ИРКУТСКА (UTC+8)</p>
+  </div>
+
+  <!-- ================= ПРОСТАЯ МОДАЛКА ================= -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="simple-modal" id="simpleModal">
+      <h2 id="modalTitle">1 ДЕКАБРЯ</h2>
+      <div class="modal-content" id="modalContent"></div>
+      <button class="btn-close-simple" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- ================= СНЕГ И БЕЛЫЙ ЭКРАН ================= -->
+  <div id="snow-overlay"></div>
+  <div id="white-screen"></div>
+
+<script>
+/* ============================================================
+   ВРЕМЯ ПО ИРКУТСКУ (UTC+8 / Asia/Irkutsk)
+   ============================================================ */
+const IRKUTSK_OFFSET_HOURS = 8;
+const IRKUTSK_OFFSET_MS = IRKUTSK_OFFSET_HOURS * 60 * 60 * 1000;
+
+function getIrkutskNowParts(nowMs = Date.now()) {
+  const irkDate = new Date(nowMs + IRKUTSK_OFFSET_MS);
+  return {
+    year: irkDate.getUTCFullYear(),
+    month: irkDate.getUTCMonth() + 1, // 1..12
+    day: irkDate.getUTCDate(),       // 1..31
+    hours: irkDate.getUTCHours(),
+    minutes: irkDate.getUTCMinutes(),
+    seconds: irkDate.getUTCSeconds()
+  };
+}
+
+function getDayUnlockTimestamp(day) {
+  // 00:00:00 по иркутскому времени (UTC+8) указанного дня декабря 2026 года
+  return Date.UTC(2026, 11, day, 0, 0, 0) - IRKUTSK_OFFSET_MS;
+}
+
+function isDayUnlockedByTime(day, nowMs = Date.now()) {
+  return nowMs >= getDayUnlockTimestamp(day);
+}
+
+function formatIrkutskClock(nowMs = Date.now()) {
+  const p = getIrkutskNowParts(nowMs);
+  const pad = n => String(n).padStart(2, '0');
+  const monthNames = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+  ];
+  return `ИРКУТСК (UTC+8): ${p.day} ${monthNames[p.month - 1]} ${p.year}, ${pad(p.hours)}:${pad(p.minutes)}`;
+}
+
+function formatCountdownToDay(day, nowMs = Date.now()) {
+  const diffMs = Math.max(0, getDayUnlockTimestamp(day) - nowMs);
+  const totalSec = Math.floor(diffMs / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const parts = [];
+  if (days > 0) parts.push(`${days} д.`);
+  if (hours > 0) parts.push(`${hours} ч.`);
+  parts.push(`${minutes} мин.`);
+  return parts.join(' ');
+}
+
+function updateIrkutskStatus() {
+  const statusEl = document.getElementById('status');
+  if (statusEl) {
+    statusEl.textContent = formatIrkutskClock(Date.now());
+  }
+}
+
+/* ============================================================
+   SVG ИКОНКИ
+   ============================================================ */
+const SVG_ICONS = {
+  snowman: `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="4" /><circle cx="12" cy="10" r="3" /><circle cx="12" cy="4" r="2" /><line x1="12" y1="13" x2="10" y2="15" /><line x1="12" y1="13" x2="14" y2="15" /><line x1="5" y1="10" x2="9" y2="11" /><line x1="19" y1="10" x2="15" y2="11" /></svg>`,
+  snowflake: `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" /><line x1="19.07" y1="4.93" x2="4.93" y2="19.07" /><path d="M12 2l3 3M12 2l-3 3M12 22l3-3M12 22l-3-3" /><path d="M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3" /></svg>`,
+  bow: `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-3-5-5-7-3s0 6 3 6c1.5 0 3-1 4-3z" /><path d="M12 12c2-3 5-5 7-3s0 6-3 6c-1.5 0-3-1-4-3z" /><line x1="12" y1="12" x2="10" y2="18" /><line x1="12" y1="12" x2="14" y2="18" /></svg>`,
+  ornament: `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 6h4v2h-4z" /><circle cx="12" cy="15" r="7" /><path d="M5 15h14M12 8v14" /></svg>`
+};
+
+/* ============================================================
+   ЭФФЕКТ НАВЕДЕНИЯ НА ГОД
+   ============================================================ */
+const digits = document.querySelectorAll('.year-digit');
+digits.forEach((digit, index) => {
+  digit.addEventListener('mouseenter', () => {
+    digits.forEach(d => d.classList.remove('hovered', 'adjacent'));
+    digit.classList.add('hovered');
+    if (digits[index - 1]) digits[index - 1].classList.add('adjacent');
+    if (digits[index + 1]) digits[index + 1].classList.add('adjacent');
+  });
+  digit.addEventListener('mouseleave', () => {
+    digits.forEach(d => d.classList.remove('hovered', 'adjacent'));
+  });
+});
+
+/* ============================================================
+   ГЕНЕРАЦИЯ ASCII-АРТА В УГЛАХ
+   ============================================================ */
+function generateAsciiBackground() {
+  const chars = ['0', '1', '{', '}', '|', '-', '+', '=', '/', '\\', '*', ':', ';', '(', ')', '[', ']'];
+  const limeClasses = ['ascii-lime-1', 'ascii-lime-2', 'ascii-lime-3'];
+  const violetClasses = ['ascii-violet-1', 'ascii-violet-2'];
+
+  function createClusterHTML(count) {
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      let colorClass;
+      const rand = Math.random();
+      if (rand < 0.7) colorClass = limeClasses[Math.floor(Math.random() * limeClasses.length)];
+      else colorClass = violetClasses[Math.floor(Math.random() * violetClasses.length)];
+      
+      const size = Math.random() * 0.5 + 0.7;
+      html += `<span class="ascii-char ${colorClass}" style="font-size: ${size}em;">${char}</span>`;
+    }
+    return html;
+  }
+
+  document.getElementById('cluster-tl').innerHTML = createClusterHTML(60);
+  document.getElementById('cluster-tr').innerHTML = createClusterHTML(60);
+  document.getElementById('cluster-bl').innerHTML = createClusterHTML(60);
+  document.getElementById('cluster-br').innerHTML = createClusterHTML(60);
+}
+
+/* ============================================================
+   ПАРАЛЛАКС
+   ============================================================ */
+function updateParallax() {
+  const calendar = document.getElementById('page-calendar');
+  if (!calendar.classList.contains('visible')) return;
+  const scrollY = window.scrollY;
+  const blobContainer = document.getElementById('blob-calendar');
+  if (blobContainer) {
+    blobContainer.classList.add('scrolled');
+    blobContainer.style.setProperty('--scroll-y', `${scrollY}px`);
+  }
+}
+window.addEventListener('scroll', () => requestAnimationFrame(updateParallax));
+
+/* ============================================================
+   ПЕРЕХОД СНЕГ
+   ============================================================ */
+let isTransitioning = false;
+function startSnowTransition() {
+  if (isTransitioning) return;
+  isTransitioning = true;
+  const overlay = document.getElementById('snow-overlay');
+  const whiteScreen = document.getElementById('white-screen');
+  const pageMain = document.getElementById('page-main');
+  const pageCal = document.getElementById('page-calendar');
+
+  const numSnowflakes = 150;
+  const snowflakes = [];
+
+  for (let i = 0; i < numSnowflakes; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.style.animation = 'none';
+    const size = Math.random() * 8 + 2;
+    flake.style.width = size + 'px';
+    flake.style.height = size + 'px';
+    flake.style.left = Math.random() * 100 + 'vw';
+    flake.style.top = '-10vh';
+    overlay.appendChild(flake);
+    snowflakes.push(flake);
+  }
+
+  const startTime = performance.now();
+  const duration = 1500;
+
+  function animateSnow(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    snowflakes.forEach((flake, index) => {
+      const speed = 0.5 + (index % 5) * 0.1;
+      const flakeProgress = Math.min(progress * speed * 1.5, 1);
+      const topPos = -10 + flakeProgress * 120;
+      flake.style.top = topPos + 'vh';
+      const sway = Math.sin(now / 300 + index) * 20;
+      flake.style.transform = `translateX(${sway}px)`;
+      flake.style.opacity = progress < 0.1 ? progress / 0.1 : 1;
+    });
+
+    if (progress < 1) {
+      requestAnimationFrame(animateSnow);
+    } else {
+      whiteScreen.classList.add('active');
+      setTimeout(() => {
+        pageMain.style.display = 'none';
+        pageCal.classList.add('active');
+        render();
+        generateAsciiBackground();
+        overlay.innerHTML = '';
+        setTimeout(() => {
+          whiteScreen.classList.remove('active');
+          pageCal.classList.add('visible');
+          isTransitioning = false;
+          startBackgroundSnow();
+        }, 100);
+      }, 800);
+    }
+  }
+  requestAnimationFrame(animateSnow);
+}
+
+function goBackToMain() {
+  document.getElementById('page-calendar').classList.remove('active', 'visible');
+  document.getElementById('page-main').style.display = 'flex';
+  document.getElementById('page-main').style.opacity = '1';
+}
+
+let backgroundSnowInterval = null;
+const MAX_BACKGROUND_FLAKES = 28;
+
+function startBackgroundSnow() {
+  if (backgroundSnowInterval !== null) return;
+
+  const overlay = document.getElementById('snow-overlay');
+  const calendar = document.getElementById('page-calendar');
+
+  backgroundSnowInterval = setInterval(() => {
+    if (!calendar.classList.contains('visible')) return;
+    if (overlay.childElementCount >= MAX_BACKGROUND_FLAKES) return;
+
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+
+    const size = Math.random() * 4 + 1;
+    const duration = Math.random() * 5 + 7;
+    flake.style.width = `${size}px`;
+    flake.style.height = `${size}px`;
+    flake.style.left = `${Math.random() * 100}vw`;
+    flake.style.opacity = String(Math.random() * 0.45 + 0.25);
+    flake.style.setProperty('--drift', `${Math.random() * 80 - 40}px`);
+    flake.style.animationDuration = `${duration}s`;
+
+    flake.addEventListener('animationend', () => flake.remove(), { once: true });
+    overlay.appendChild(flake);
+  }, 420);
+}
+
+/* ============================================================
+   КАЛЕНДАРЬ И ЗАФИКСИРОВАННАЯ СЕТКА
+   ============================================================ */
+const YEAR = 2026;
+const MESSAGES = [
+  "Сегодня просто обними меня крепче 🤗", "Ты — моё самое тёплое место на свете ☕", "Сходим сегодня на свидание? 🍷", "Ты улыбаешься — и мир становится добрее 😊",
+  "Помнишь наш первый поцелуй? 💋", "Хочу слышать твой голос чаще 📞", "Ты для меня — целая вселенная 🌌", "Сегодня скажи мне, что любишь 💌",
+  "Обнимашки без повода 🤍", "Ты мой самый любимый человек ❤️", "Давай посмотрим фильм вместе 🎬", "Ты — моя причина улыбаться каждое утро ☀️",
+  "Приготовлю для тебя что-нибудь вкусное 🍰", "Ты делаешь меня счастливой каждый день ✨", "Хочу засыпать и просыпаться рядом 🌙", "Ты мой самый близкий друг и любимый 💫",
+  "Давай построим планы на будущее вместе 🏡", "Ты — лучшее, что со мной случилось 🌟", "Спасибо, что ты есть 🤗", "Хочу танцевать с тобой под звёздами 💃",
+  "Ты заслуживаешь всего самого лучшего 🏆", "Пусть этот день будет тёплым и уютным 🧣", "Ты — моё вдохновение 🎨", "Сочельник — время чудес 🕯️",
+  "С Рождеством, любимый! 🎄", "Хочу провести с тобой все Новые года 🥂", "Ты — мой самый дорогой подарок 🎀", "Ещё немного — и Новый год! 🎆",
+  "Спасибо за этот год вместе 🥹", "Готовь желание — оно обязательно сбудется 🌠", "С Новым годом! Люблю тебя ❤️🎉"
+];
+
+const grid = document.getElementById('grid');
+const STORAGE_KEY = 'advent_opened_' + YEAR;
+const modalOverlay = document.getElementById('modalOverlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalContent = document.getElementById('modalContent');
+
+function getOpened() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(value)
+      ? value.filter(day => Number.isInteger(day) && day >= 1 && day <= 31)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOpened(arr) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  } catch (error) {
+    console.warn('Не удалось сохранить открытые дни календаря:', error);
+  }
+}
+
+function canOpenDay(day, openedList = getOpened(), nowMs = Date.now()) {
+  // Прошлые уже открытые дни всегда доступны для повторного просмотра
+  if (openedList.includes(day)) return true;
+  // Иначе день открывается начиная с 00:00 по иркутскому времени в день даты
+  return isDayUnlockedByTime(day, nowMs);
+}
+
+// ЗАФИКСИРОВАННАЯ КОМПОЗИЦИЯ
+const FIXED_LAYOUT = [
+  { color: 'bg-violet', size: '', icon: 'snowflake', pos: 'tl' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lime', size: '', icon: '', pos: '' },
+  { color: 'bg-dark-violet', size: '', icon: '', pos: '' },
+  { color: 'bg-lime', size: 'tall', icon: 'ornament', pos: 'tr' },
+  { color: 'bg-violet', size: 'wide', icon: '', pos: '' },
+  { color: 'bg-violet', size: '', icon: '', pos: '' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-violet', size: '', icon: 'snowflake', pos: 'bl' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lilac', size: '', icon: 'snowflake', pos: 'bl' },
+  { color: 'bg-violet', size: '', icon: '', pos: '' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lime', size: '', icon: '', pos: '' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lime', size: '', icon: 'snowflake', pos: 'tr' },
+  { color: 'bg-lilac', size: '', icon: 'ornament', pos: 'br' },
+  { color: 'bg-violet', size: '', icon: 'snowflake', pos: 'tl' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-dark-violet', size: 'tall', icon: 'ornament', pos: 'tl' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lilac', size: '', icon: '', pos: '' },
+  { color: 'bg-dark-violet', size: '', icon: '', pos: '' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lime', size: '', icon: 'ornament', pos: 'br' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-violet', size: '', icon: 'ornament', pos: 'tl' },
+  { color: 'bg-lilac', size: '', icon: '', pos: '' },
+  { color: 'bg-white', size: '', icon: '', pos: '' },
+  { color: 'bg-lilac', size: '', icon: 'ornament', pos: 'tl' },
+  { color: 'bg-white', size: '', icon: '', pos: '' }
+];
+
+const POS_MAP = {
+  'tl': 'top: 8px; left: 8px; width: 28px; height: 28px;',
+  'tr': 'top: 8px; right: 8px; width: 28px; height: 28px;',
+  'bl': 'bottom: 8px; left: 8px; width: 28px; height: 28px;',
+  'br': 'bottom: 8px; right: 8px; width: 28px; height: 28px;'
+};
+
+function render() {
+  grid.innerHTML = '';
+  const opened = getOpened();
+  const nowMs = Date.now();
+  updateIrkutskStatus();
+
+  for (let day = 1; day <= 31; day++) {
+    const card = document.createElement('div');
+    const layout = FIXED_LAYOUT[day - 1];
+
+    const isOpened = opened.includes(day);
+    const unlocked = canOpenDay(day, opened, nowMs);
+    const statusClass = isOpened ? 'opened' : (unlocked ? 'available' : 'locked');
+    
+    let classes = `card ${layout.color} ${statusClass}`;
+    if (layout.size) classes += ` ${layout.size}`;
+    
+    if (day === 31) classes += ' last-day';
+
+    card.className = classes;
+    card.setAttribute('aria-label', `${day} декабря${isOpened ? ', открыто' : (unlocked ? ', доступно' : ', откроется в 00:00 по Иркутску')}`);
+    card.innerHTML = `<div class="day">${day}</div>`;
+
+    if (layout.icon && layout.pos) {
+      const iconStyle = POS_MAP[layout.pos];
+      card.innerHTML += `<div class="icon" style="${iconStyle}">${SVG_ICONS[layout.icon]}</div>`;
+    }
+
+    card.onclick = () => openDay(day);
+
+    grid.appendChild(card);
+  }
+}
+
+let activeNoiseRaf = null;
+let activePlanetRaf = null;
+
+function cleanupModalEffects() {
+  if (activePlanetRaf) {
+    cancelAnimationFrame(activePlanetRaf);
+    activePlanetRaf = null;
+  }
+  if (activeNoiseRaf) {
+    cancelAnimationFrame(activeNoiseRaf);
+    activeNoiseRaf = null;
+  }
+}
+
+function initNoiseCanvas(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = 260;
+  const h = 44;
+  canvas.width = w;
+  canvas.height = h;
+
+  function tick() {
+    if (!document.getElementById('modalOverlay').classList.contains('show') || !canvas.isConnected) {
+      activeNoiseRaf = null;
+      return;
+    }
+
+    const imgData = ctx.createImageData(w, h);
+    const data = imgData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const pick = Math.random();
+      if (pick < 0.35) {
+        data[i] = 139;
+        data[i + 1] = 83;
+        data[i + 2] = 254;
+        data[i + 3] = 235;
+      } else if (pick < 0.65) {
+        data[i] = 213;
+        data[i + 1] = 179;
+        data[i + 2] = 255;
+        data[i + 3] = 225;
+      } else if (pick < 0.85) {
+        data[i] = 142;
+        data[i + 1] = 255;
+        data[i + 2] = 1;
+        data[i + 3] = 210;
+      } else {
+        data[i] = 25;
+        data[i + 1] = 20;
+        data[i + 2] = 35;
+        data[i + 3] = 240;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    activeNoiseRaf = requestAnimationFrame(tick);
+  }
+
+  activeNoiseRaf = requestAnimationFrame(tick);
+}
+
+function renderLockedDay(day) {
+  const badge = document.createElement('div');
+  badge.className = 'locked-badge';
+  badge.textContent = '🔒 ЕЩЁ НЕ НАСТУПИЛО';
+
+  const msg = document.createElement('p');
+  msg.innerHTML = `Этот день откроется <strong>${day} декабря в 00:00 по Иркутску (UTC+8)</strong>.`;
+
+  const eta = document.createElement('p');
+  eta.innerHTML = `Осталось: <span class="violet-inline">${formatCountdownToDay(day, Date.now())}</span>`;
+
+  modalContent.append(badge, msg, eta);
+}
+
+function renderSpecialDay(day) {
+  cleanupModalEffects();
+  modalContent.innerHTML = '';
+
+  // 1 ДЕКАБРЯ
+  if (day === 1) {
+    const text = document.createElement('p');
+    text.innerHTML = 'день прошёл, число сменилось, них*я не изменилось!<br>а если честно, с первым днём зимы тебя <span class="lime-text">&lt;3</span><br>вне зависимости от времени суток, дня недели или времени года';
+    const love = document.createElement('p');
+    love.innerHTML = '<strong>я люблю тебя!</strong>';
+
+    modalContent.append(text, love);
+    return;
+  }
+
+  // 2 ДЕКАБРЯ (3D-планета)
+  if (day === 2) {
+    const text = document.createElement('p');
+    text.innerHTML = 'я в поисках тебя переворошу весь мир, обыщу всю планету, ведь я<br><strong>люблю</strong>тебя больше всего, отчаянней и крепче';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'globe-wrap';
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', 'Интерактивная 3D-планета. Крути её в любую сторону курсором или пальцем.');
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'planet-canvas';
+    wrap.appendChild(canvas);
+
+    const hint = document.createElement('div');
+    hint.className = 'globe-hint';
+    hint.textContent = '↻ покрути планету в любую сторону';
+
+    modalContent.append(text, wrap, hint);
+    init3DPlanet(wrap, canvas);
+    return;
+  }
+
+  // 3 ДЕКАБРЯ (Чёрное сердце)
+  if (day === 3) {
+    const heart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    heart.setAttribute('viewBox', '0 0 360 330');
+    heart.setAttribute('class', 'heart-art');
+    heart.setAttribute('role', 'img');
+    heart.setAttribute('aria-label', 'Чёрное сердце с белым текстом');
+    heart.innerHTML = `
+      <path d="M180 304 C150 277 25 190 25 105 C25 48 68 20 112 20 C145 20 169 39 180 66 C191 39 215 20 248 20 C292 20 335 48 335 105 C335 190 210 277 180 304 Z" fill="#000"/>
+      <text x="180" y="125">я вернусь ветром,</text>
+      <text x="180" y="157">я вернусь снегом,</text>
+      <text x="180" y="189">я вернусь зноем.</text>`;
+    modalContent.appendChild(heart);
+    return;
+  }
+
+  // 4 ДЕКАБРЯ ("Я ЛЮБЛЮ ТЕБЯ!")
+  if (day === 4) {
+    const wrap = document.createElement('div');
+    wrap.className = 'love-interactive-wrap';
+
+    const words = ['Я', 'ЛЮБЛЮ', 'ТЕБЯ!'];
+    const allLetters = [];
+
+    words.forEach(word => {
+      const wordEl = document.createElement('span');
+      wordEl.className = 'love-word';
+      for (const ch of word) {
+        const span = document.createElement('span');
+        span.className = 'love-char';
+        span.textContent = ch;
+        wordEl.appendChild(span);
+        allLetters.push(span);
+      }
+      wrap.appendChild(wordEl);
+    });
+
+    allLetters.forEach((letter, index) => {
+      letter.addEventListener('mouseenter', () => {
+        allLetters.forEach(l => l.classList.remove('hovered', 'adjacent'));
+        letter.classList.add('hovered');
+        if (allLetters[index - 1]) allLetters[index - 1].classList.add('adjacent');
+        if (allLetters[index + 1]) allLetters[index + 1].classList.add('adjacent');
+      });
+      letter.addEventListener('mouseleave', () => {
+        allLetters.forEach(l => l.classList.remove('hovered', 'adjacent'));
+      });
+    });
+
+    modalContent.appendChild(wrap);
+    return;
+  }
+
+  // 5 ДЕКАБРЯ (Подарочная коробка)
+  if (day === 5) {
+    const stage = document.createElement('div');
+    stage.className = 'gift-stage';
+    stage.innerHTML = `
+      <div class="gift-reveal" aria-live="polite">
+        <a class="gift-link" href="https://ya.cc/t/MaEFuRjRBgLYej" target="_blank" rel="noopener noreferrer">https://ya.cc/t/MaEFuRjRBgLYej</a>
+        <div class="gift-pass">пароль: Ely7f6L</div>
+      </div>
+      <button type="button" class="gift-box-btn" aria-label="Открыть подарочную коробку">
+        <div class="gift-lid"><div class="gift-bow"></div></div>
+        <div class="gift-base"></div>
+      </button>
+      <div class="gift-hint">открой коробку!</div>
+    `;
+
+    const boxBtn = stage.querySelector('.gift-box-btn');
+    const hint = stage.querySelector('.gift-hint');
+    boxBtn.addEventListener('click', () => {
+      if (!stage.classList.contains('opened')) {
+        stage.classList.add('opened');
+        hint.textContent = 'сюрприз открыт ✨';
+      }
+    });
+
+    modalContent.appendChild(stage);
+    return;
+  }
+
+  // 6 ДЕКАБРЯ
+  if (day === 6) {
+    const text = document.createElement('p');
+    text.innerHTML = `надеюсь, ты свободен 21 января 2027 года в 18:30? потому что мы идём в театр! <a class="inline-theatre-link" href="https://imt38.ru/ya-khochu-byt-s-toboy/" target="_blank" rel="noopener noreferrer">https://imt38.ru/ya-khochu-byt-s-toboy/</a> спишись со мной, выберем места вместе &lt;3`;
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 7 ДЕКАБРЯ
+  if (day === 7) {
+    const heading = document.createElement('div');
+    heading.className = 'riddle-heading';
+    heading.textContent = 'угадай, что за произведение по приведённому тексту ниже и напиши ответ мне в личку, получишь сюрприз';
+
+    const lines = [
+      '- Поди взгляни еще раз на розы. Ты поймешь, что твоя роза - единственная в мире. А когда вернешься, чтобы проститься со мной, я открою тебе один секрет. Это будет мой тебе подарок.',
+      '...... пошел взглянуть на розы.',
+      '- Вы ничуть не похожи на мою розу, - сказал он им. - Вы еще ничто. Никто вас не приручил, и вы никого не приручили. Таким был прежде мой Лис. Он ничем не отличался от ста тысяч других лисиц. Но я с ним подружился, и теперь он - единственный в целом свете.',
+      'Розы очень смутились.',
+      '- Вы красивые, но пустые, - продолжал ..... - Ради вас не захочется умереть. Конечно, случайный прохожий, поглядев на мою розу, скажет, что она точно такая же, как вы. Но мне она одна дороже всех вас. Ведь это ее, а не вас я поливал каждый день. Ее, а не вас накрывал стеклянным колпаком. Ее загораживал ширмой, оберегая от ветра. Для нее убивал гусениц, только двух или трех оставил, чтобы вывелись бабочки. Я слушал, как она жаловалась и как хвастала, я прислушивался к ней, даже когда она умолкала. Она - моя.',
+      'И ..... возвратился к Лису.',
+      '- Прощай... - сказал он.',
+      '- Прощай, - сказал Лис. - Вот мой секрет, он очень прост: зорко одно лишь сердце. Самого главного глазами не увидишь.',
+      '- Самого главного глазами не увидишь, - повторил ....., чтобы лучше запомнить.',
+      '- Твоя роза так дорога тебе потому, что ты отдавал ей всю душу.',
+      '- Потому что я отдавал ей всю душу... - повторил ....., чтобы лучше запомнить.',
+      '- Люди забыли эту истину, - сказал Лис, - но ты не забывай: ты навсегда в ответе за всех, кого приручил. Ты в ответе за твою розу.',
+      '- Я в ответе за мою розу... - повторил ....., чтобы лучше запомнить.'
+    ];
+
+    const excerpt = document.createElement('div');
+    excerpt.className = 'riddle-excerpt';
+    lines.forEach(line => {
+      const lineEl = document.createElement('span');
+      lineEl.textContent = line;
+      excerpt.appendChild(lineEl);
+    });
+
+    modalContent.append(heading, excerpt);
+    return;
+  }
+
+  // 8 ДЕКАБРЯ
+  if (day === 8) {
+    const formula = document.createElement('div');
+    formula.className = 'math-formula';
+    formula.textContent = '9x-7i>3(3x-7u)';
+
+    const ask = document.createElement('p');
+    ask.innerHTML = 'что получилось?<br><strong>ответ жду в лс!</strong>';
+
+    modalContent.append(formula, ask);
+    return;
+  }
+
+  // 9 ДЕКАБРЯ
+  if (day === 9) {
+    const text = document.createElement('p');
+    text.innerHTML = '<strong>i\'m 4ever ur girl</strong>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 10 ДЕКАБРЯ (поцелуемся? А. да / Б. а / В. б с синхронными галочками)
+  if (day === 10) {
+    const question = document.createElement('p');
+    question.innerHTML = '<strong>поцелуемся?</strong>';
+
+    const poll = document.createElement('div');
+    poll.className = 'kiss-poll';
+
+    const options = ['А. да', 'Б. а', 'В. б'];
+    const checks = [];
+
+    options.forEach(label => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kiss-option';
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = label;
+
+      const checkBox = document.createElement('span');
+      checkBox.className = 'kiss-check';
+      checkBox.textContent = '✔';
+      checks.push(checkBox);
+
+      btn.append(textSpan, checkBox);
+      btn.addEventListener('click', () => {
+        poll.classList.add('synced');
+        checks.forEach(ch => {
+          ch.textContent = '✔';
+        });
+      });
+
+      poll.appendChild(btn);
+    });
+
+    modalContent.append(question, poll);
+    return;
+  }
+
+  // 11 ДЕКАБРЯ (повторить 1 фото только кодом в фиолетово-сиренево-лаймовой гамме)
+  if (day === 11) {
+    const card = document.createElement('div');
+    card.className = 'chem-card';
+    card.innerHTML = `
+      <div class="chem-intro">ты случайно не<br>селен, калий и кремний?</div>
+      <div class="chem-question">ТОГДА ПОЧЕМУ</div>
+      <div class="chem-you">ты...</div>
+      <div class="chem-grid">
+        <div class="chem-cell chem-cell-se">
+          <div class="chem-symbol">Se</div>
+          <div class="chem-name">СЕЛЕН</div>
+        </div>
+        <div class="chem-cell chem-cell-k">
+          <div class="chem-symbol">K</div>
+          <div class="chem-name">КАЛИЙ</div>
+        </div>
+        <div class="chem-cell chem-cell-si">
+          <div class="chem-symbol">Si</div>
+          <div class="chem-name">КРЕМНИЙ</div>
+        </div>
+      </div>
+    `;
+    modalContent.appendChild(card);
+    return;
+  }
+
+  // 12 ДЕКАБРЯ (повторить 2 фото только кодом)
+  if (day === 12) {
+    const note = document.createElement('div');
+    note.className = 'ctrl-note';
+    note.innerHTML = `
+      <div class="ctrl-top">
+        <div class="ctrl-phrase">ВОТ БЫ ТЫ МНЕ...</div>
+        <div class="ctrl-keys">
+          <span class="keycap">Ctrl</span>
+          <span>+</span>
+          <span class="keycap">V</span>
+          <span>...</span>
+        </div>
+      </div>
+      <div class="ctrl-pocket">притянуть ближе ✨</div>
+    `;
+    modalContent.appendChild(note);
+    return;
+  }
+
+  // 13 ДЕКАБРЯ
+  if (day === 13) {
+    const text = document.createElement('p');
+    text.innerHTML = 'ты - моё любимое уведомление';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 14 ДЕКАБРЯ
+  if (day === 14) {
+    const text = document.createElement('p');
+    text.innerHTML = '<a class="geo-link" href="https://2gis.ru/irkutsk/geo/1548773796872222/104.219383%2C52.348251?m=104.220468%2C52.348335%2F18.46" target="_blank" rel="noopener noreferrer">там, где мы первый раз встретились</a>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 15 ДЕКАБРЯ
+  if (day === 15) {
+    const text = document.createElement('p');
+    text.innerHTML = 'ты заполнил пустоту в моём сердце &lt;3';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 16 ДЕКАБРЯ
+  if (day === 16) {
+    const text = document.createElement('p');
+    text.innerHTML = '<a class="geo-link" href="https://2gis.ru/irkutsk/geo/1548773796872222/104.214121%2C52.357385?m=104.214661%2C52.357238%2F18.38" target="_blank" rel="noopener noreferrer">здесь мы впервые поцеловались</a>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 17 ДЕКАБРЯ
+  if (day === 17) {
+    const quote = document.createElement('div');
+    quote.className = 'quote-block';
+    quote.innerHTML = `
+      <div class="quote-mark">“</div>
+      <div class="quote-lyrics">
+        Пусть всё это странно<br>
+        Быть с тобою вместе<br>
+        Я скажу шёпотом<br>
+        Мне так, так, так, так, хорошо<br>
+        Быть с тобою вместе<br>
+        Пускай это странно<br>
+        Я скажу шёпотом<br>
+        Мне так, так, так, так, хорошо
+      </div>
+      <div class="quote-author">KISS - КОСМОНАВТОВ НЕТ (KOSMONAVTOV NET)</div>
+    `;
+    modalContent.appendChild(quote);
+    return;
+  }
+
+  // 18 ДЕКАБРЯ
+  if (day === 18) {
+    const text = document.createElement('p');
+    text.textContent = 'с 23 месяцем нас! вместе лапка об лапку';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 19 ДЕКАБРЯ
+  if (day === 19) {
+    const text = document.createElement('p');
+    text.innerHTML = 'вопрос дня: <strong>почему ты меня любишь?</strong>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 20 ДЕКАБРЯ
+  if (day === 20) {
+    const text = document.createElement('p');
+    text.textContent = 'иногда вместо тысячи слов надо просто обнять..';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 21 ДЕКАБРЯ
+  if (day === 21) {
+    const text = document.createElement('p');
+    text.textContent = 'ты - моё дыхание и мой ритм';
+
+    const heart = document.createElement('div');
+    heart.className = 'beating-heart';
+    heart.setAttribute('aria-hidden', 'true');
+    heart.textContent = '♥';
+
+    modalContent.append(text, heart);
+    return;
+  }
+
+  // 22 ДЕКАБРЯ
+  if (day === 22) {
+    const text = document.createElement('p');
+    text.innerHTML = 'я ни о чём не жалею, потому что абсолютно всё в итоге привело к <strong>ТЕБЕ</strong>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 23 ДЕКАБРЯ
+  if (day === 23) {
+    const text = document.createElement('p');
+    text.textContent = 'восхищаться, заботиться, и так по кругу, ведь однажды нам повезло повстречать друг друга';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 24 ДЕКАБРЯ
+  if (day === 24) {
+    const text = document.createElement('p');
+    text.textContent = 'прохладно сегодня... твои руки - лучший способ согреться';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 25 ДЕКАБРЯ (повторить 3 фото только кодом в фиолетовой и лаймовой гамме)
+  if (day === 25) {
+    const poster = document.createElement('div');
+    poster.className = 'poster-25';
+
+    const cols = [
+      ['Е', 'Б', 'А', 'Т', 'Ь'],
+      ['Т', 'Ы', ' ', 'К', 'Р'],
+      ['А', 'С', 'И', 'В', 'Ы'],
+      ['Й', ' ', '!', ' ', '♡'],
+      ['Е', 'Б', 'А', 'Т', 'Ь']
+    ];
+
+    const bgGrid = document.createElement('div');
+    bgGrid.className = 'poster-25-bg';
+    bgGrid.setAttribute('aria-hidden', 'true');
+
+    cols.forEach(colLetters => {
+      const colEl = document.createElement('div');
+      colEl.className = 'poster-25-col';
+      colLetters.forEach(ch => {
+        const span = document.createElement('span');
+        span.textContent = ch === ' ' ? '\u00A0' : ch;
+        colEl.appendChild(span);
+      });
+      bgGrid.appendChild(colEl);
+    });
+
+    const ribbon = document.createElement('div');
+    ribbon.className = 'poster-25-ribbon';
+    ribbon.textContent = 'ТЫ КРАСИВЫЙ';
+
+    poster.append(bgGrid, ribbon);
+    modalContent.appendChild(poster);
+    return;
+  }
+
+  // 26 ДЕКАБРЯ ("я хочу укусить тебя" скрыт шумом, открывается по нажатию)
+  if (day === 26) {
+    const line = document.createElement('p');
+    line.append('я не хочу переписываться.. ');
+
+    const secretWrap = document.createElement('span');
+    secretWrap.className = 'noise-secret-wrap';
+    secretWrap.setAttribute('role', 'button');
+    secretWrap.setAttribute('tabindex', '0');
+    secretWrap.setAttribute('aria-label', 'Нажми, чтобы открыть скрытый текст');
+
+    const secretText = document.createElement('span');
+    secretText.className = 'noise-secret-text';
+    secretText.textContent = 'я хочу укусить тебя';
+
+    const noiseCanvas = document.createElement('canvas');
+    noiseCanvas.className = 'noise-canvas';
+
+    secretWrap.append(secretText, noiseCanvas);
+    line.appendChild(secretWrap);
+
+    const caption = document.createElement('div');
+    caption.className = 'noise-caption';
+    caption.textContent = 'нажми на шум, чтобы прочитать';
+
+    function revealSecret() {
+      if (secretWrap.classList.contains('revealed')) return;
+      secretWrap.classList.add('revealed');
+      caption.textContent = 'раскрыто ✨';
+    }
+
+    secretWrap.addEventListener('click', revealSecret);
+    secretWrap.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        revealSecret();
+      }
+    });
+
+    modalContent.append(line, caption);
+    initNoiseCanvas(noiseCanvas);
+    return;
+  }
+
+  // 27 ДЕКАБРЯ
+  if (day === 27) {
+    const text = document.createElement('p');
+    text.innerHTML = '<strong>цел<span class="violet-inline">-you</span></strong>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 28 ДЕКАБРЯ
+  if (day === 28) {
+    const text = document.createElement('p');
+    text.innerHTML = '<strong>с днём рождения!</strong> сегодня великий день для больших свершений, мой любимый большой мальчик';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 29 ДЕКАБРЯ
+  if (day === 29) {
+    const text = document.createElement('p');
+    text.textContent = 'из всех наших встреч - каждая - моя любимая';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 30 ДЕКАБРЯ
+  if (day === 30) {
+    const text = document.createElement('p');
+    text.innerHTML = '<strong>без любви всё х*йня</strong>';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  // 31 ДЕКАБРЯ
+  if (day === 31) {
+    const text = document.createElement('p');
+    text.innerHTML = '<strong>с наступающим!</strong> мы заберём этот год';
+    modalContent.appendChild(text);
+    return;
+  }
+
+  const fallback = document.createElement('p');
+  fallback.textContent = MESSAGES[day - 1] || 'Сюрприз уже совсем близко ❤️';
+  modalContent.appendChild(fallback);
+}
+
+function init3DPlanet(container, canvas) {
+  if (activePlanetRaf) {
+    cancelAnimationFrame(activePlanetRaf);
+    activePlanetRaf = null;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = 320;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const R = size * 0.43;
+
+  let rotMatrix = [
+    [1, 0, 0],
+    [0, 0.96, -0.28],
+    [0, 0.28, 0.96]
+  ];
+
+  function multiplyMatrices(a, b) {
+    const res = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0]
+    ];
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        res[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+      }
+    }
+    return res;
+  }
+
+  function rotateBy(dx, dy) {
+    const angleY = dx;
+    const angleX = dy;
+    const cy1 = Math.cos(angleY), sy1 = Math.sin(angleY);
+    const ry = [
+      [cy1, 0, sy1],
+      [0, 1, 0],
+      [-sy1, 0, cy1]
+    ];
+    const cx1 = Math.cos(angleX), sx1 = Math.sin(angleX);
+    const rx = [
+      [1, 0, 0],
+      [0, cx1, -sx1],
+      [0, sx1, cx1]
+    ];
+    rotMatrix = multiplyMatrices(rx, multiplyMatrices(ry, rotMatrix));
+  }
+
+  function transformPoint(x, y, z) {
+    return {
+      x: rotMatrix[0][0] * x + rotMatrix[0][1] * y + rotMatrix[0][2] * z,
+      y: rotMatrix[1][0] * x + rotMatrix[1][1] * y + rotMatrix[1][2] * z,
+      z: rotMatrix[2][0] * x + rotMatrix[2][1] * y + rotMatrix[2][2] * z
+    };
+  }
+
+  function latLonToXYZ(lat, lon, r = 1) {
+    const phi = (lat * Math.PI) / 180;
+    const theta = (lon * Math.PI) / 180;
+    return {
+      x: r * Math.cos(phi) * Math.sin(theta),
+      y: -r * Math.sin(phi),
+      z: r * Math.cos(phi) * Math.cos(theta)
+    };
+  }
+
+  const continents = [
+    [ [45, -20], [58, 10], [52, 42], [35, 50], [22, 28], [28, -5] ],
+    [ [12, -15], [15, 22], [-5, 35], [-32, 22], [-28, 8], [-5, -10] ],
+    [ [48, -125], [55, -80], [32, -78], [18, -95], [30, -118] ],
+    [ [-5, -75], [-10, -42], [-35, -56], [-48, -70], [-22, -76] ],
+    [ [38, 75], [54, 105], [44, 138], [20, 122], [15, 92] ],
+    [ [-18, 118], [-16, 146], [-34, 150], [-36, 122] ],
+    [ [68, -45], [76, -22], [72, -55] ]
+  ];
+
+  const beacons = [
+    { lat: 55.7, lon: 37.6, color: '#8EFF01' },
+    { lat: 48.8, lon: 2.3, color: '#ffffff' },
+    { lat: 35.6, lon: 139.7, color: '#8EFF01' },
+    { lat: 40.7, lon: -74.0, color: '#ffffff' },
+    { lat: -22.9, lon: -43.2, color: '#8EFF01' },
+    { lat: -33.8, lon: 151.2, color: '#ffffff' }
+  ];
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let velX = 0.006;
+  let velY = 0.0012;
+
+  container.onpointerdown = (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    velX = 0;
+    velY = 0;
+    container.setPointerCapture(e.pointerId);
+  };
+
+  container.onpointermove = (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    velX = dx * 0.011;
+    velY = dy * 0.011;
+    rotateBy(velX, velY);
+  };
+
+  const stopDrag = () => {
+    dragging = false;
+  };
+  container.onpointerup = stopDrag;
+  container.onpointercancel = stopDrag;
+  container.onlostpointercapture = stopDrag;
+
+  function draw() {
+    if (!document.getElementById('modalOverlay').classList.contains('show')) {
+      activePlanetRaf = null;
+      return;
+    }
+
+    if (!dragging) {
+      rotateBy(velX, velY);
+      velX = velX * 0.96 + 0.0045 * 0.04;
+      velY = velY * 0.96;
+    }
+
+    ctx.clearRect(0, 0, size, size);
+
+    const shadowGrad = ctx.createRadialGradient(cx, cy + R * 1.06, R * 0.1, cx, cy + R * 1.06, R * 0.85);
+    shadowGrad.addColorStop(0, 'rgba(74, 44, 138, 0.25)');
+    shadowGrad.addColorStop(1, 'rgba(74, 44, 138, 0)');
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + R * 1.06, R * 0.82, R * 0.18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const atmoGrad = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.14);
+    atmoGrad.addColorStop(0, 'rgba(139, 83, 254, 0.35)');
+    atmoGrad.addColorStop(1, 'rgba(139, 83, 254, 0)');
+    ctx.fillStyle = atmoGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    const sphereGrad = ctx.createRadialGradient(
+      cx - R * 0.35, cy - R * 0.35, R * 0.08,
+      cx, cy, R * 1.05
+    );
+    sphereGrad.addColorStop(0, '#c49eff');
+    sphereGrad.addColorStop(0.35, '#8b53fe');
+    sphereGrad.addColorStop(0.75, '#481d99');
+    sphereGrad.addColorStop(1, '#1c0842');
+    ctx.fillStyle = sphereGrad;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    function drawLatLonLine(points) {
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = transformPoint(points[i].x, points[i].y, points[i].z);
+        const p2 = transformPoint(points[i + 1].x, points[i + 1].y, points[i + 1].z);
+        const avgZ = (p1.z + p2.z) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + p1.x * R, cy + p1.y * R);
+        ctx.lineTo(cx + p2.x * R, cy + p2.y * R);
+        if (avgZ >= 0) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.14 + avgZ * 0.24})`;
+          ctx.lineWidth = 1.1;
+        } else {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+          ctx.lineWidth = 0.7;
+        }
+        ctx.stroke();
+      }
+    }
+
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const pts = [];
+      for (let lon = -180; lon <= 180; lon += 10) {
+        pts.push(latLonToXYZ(lat, lon, 1));
+      }
+      drawLatLonLine(pts);
+    }
+
+    for (let lon = -180; lon < 180; lon += 30) {
+      const pts = [];
+      for (let lat = -90; lat <= 90; lat += 10) {
+        pts.push(latLonToXYZ(lat, lon, 1));
+      }
+      drawLatLonLine(pts);
+    }
+
+    continents.forEach(poly => {
+      const dense = [];
+      for (let i = 0; i < poly.length; i++) {
+        const [lat1, lon1] = poly[i];
+        const [lat2, lon2] = poly[(i + 1) % poly.length];
+        const steps = 6;
+        for (let s = 0; s < steps; s++) {
+          const t = s / steps;
+          dense.push(latLonToXYZ(lat1 + (lat2 - lat1) * t, lon1 + (lon2 - lon1) * t, 1));
+        }
+      }
+
+      const projected = dense.map(pt => transformPoint(pt.x, pt.y, pt.z));
+      const maxZ = Math.max(...projected.map(p => p.z));
+      if (maxZ < -0.1) return;
+
+      ctx.beginPath();
+      projected.forEach((p, idx) => {
+        let px = p.x;
+        let py = p.y;
+        if (p.z < 0) {
+          const len = Math.hypot(px, py) || 1;
+          px /= len;
+          py /= len;
+        }
+        const sx = cx + px * R;
+        const sy = cy + py * R;
+        if (idx === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(142, 255, 1, 0.34)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(142, 255, 1, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+
+    beacons.forEach(b => {
+      const pt3 = latLonToXYZ(b.lat, b.lon, 1);
+      const p = transformPoint(pt3.x, pt3.y, pt3.z);
+      if (p.z > 0.05) {
+        const bx = cx + p.x * R;
+        const by = cy + p.y * R;
+        ctx.beginPath();
+        ctx.arc(bx, by, 4.5 * p.z, 0, Math.PI * 2);
+        ctx.fillStyle = b.color === '#8EFF01' ? 'rgba(142, 255, 1, 0.35)' : 'rgba(255, 255, 255, 0.35)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(bx, by, 2.2 * Math.max(0.5, p.z), 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.fill();
+      }
+    });
+
+    const shadeGrad = ctx.createRadialGradient(
+      cx - R * 0.3, cy - R * 0.3, R * 0.45,
+      cx, cy, R
+    );
+    shadeGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    shadeGrad.addColorStop(0.75, 'rgba(15, 5, 35, 0.25)');
+    shadeGrad.addColorStop(1, 'rgba(10, 2, 25, 0.68)');
+    ctx.fillStyle = shadeGrad;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    const rimGrad = ctx.createRadialGradient(
+      cx - R * 0.38, cy - R * 0.38, R * 0.02,
+      cx - R * 0.38, cy - R * 0.38, R * 0.42
+    );
+    rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.38)');
+    rimGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = rimGrad;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    ctx.restore();
+
+    activePlanetRaf = requestAnimationFrame(draw);
+  }
+
+  activePlanetRaf = requestAnimationFrame(draw);
+}
+
+function openDay(day) {
+  if (!Number.isInteger(day) || day < 1 || day > MESSAGES.length) return;
+
+  const opened = getOpened();
+  const isAlreadyOpened = opened.includes(day);
+  const unlocked = canOpenDay(day, opened, Date.now());
+
+  modalTitle.textContent = `${day} ДЕКАБРЯ`;
+  cleanupModalEffects();
+  modalContent.innerHTML = '';
+
+  if (!isAlreadyOpened && !unlocked) {
+    renderLockedDay(day);
+  } else {
+    if (!isAlreadyOpened) {
+      opened.push(day);
+      saveOpened(opened);
+    }
+    renderSpecialDay(day);
+    const openedCard = grid.children[day - 1];
+    if (openedCard) {
+      openedCard.classList.remove('locked', 'available');
+      openedCard.classList.add('opened');
+    }
+  }
+
+  const modal = document.getElementById('simpleModal');
+  modal.style.animation = 'none';
+  modal.offsetHeight;
+  modal.style.animation = null;
+
+  modalOverlay.classList.add('show');
+  document.body.classList.add('modal-open');
+}
+
+function closeModal() {
+  cleanupModalEffects();
+  modalOverlay.classList.remove('show');
+  document.body.classList.remove('modal-open');
+}
+
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modalOverlay.classList.contains('show')) {
+    closeModal();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    render();
+  }
+});
+
+setInterval(() => {
+  updateIrkutskStatus();
+  if (document.getElementById('page-calendar').classList.contains('active')) {
+    render();
+  }
+}, 30000);
+
+render();
+</script>
+</body>
+</html>
